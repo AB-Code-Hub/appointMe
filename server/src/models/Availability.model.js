@@ -15,7 +15,6 @@ const AvailabilitySchema = new mongoose.Schema(
         "Saturday",
       ],
     },
-
     startTime: {
       type: String,
       required: true,
@@ -43,4 +42,4 @@ const AvailabilitySchema = new mongoose.Schema(
 
 const Availability = mongoose.model("Availability", AvailabilitySchema);
 
-export default Availability
+export default Availability;

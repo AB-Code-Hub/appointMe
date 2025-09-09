@@ -33,6 +33,6 @@ const AppointSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Appointment = mongoose.model("Appointment", AppointSchema)
+const Appointment = mongoose.model("Appointment", AppointSchema);
 
-export default Appointment
+export default Appointment;
