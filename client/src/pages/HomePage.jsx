@@ -3,6 +3,7 @@ import Calendar from '../components/Calendar';
 import TimeSlots from '../components/TimeSlots';
 import useAppointmentStore from '../store/appointmentStore';
 import { format } from 'date-fns';
+import BookingModal from '../components/BookingModal';
 
 const HomePage = () => {
     // Get state and actions from the Zustand store
@@ -13,7 +14,12 @@ const HomePage = () => {
         appointments,
         fetchAvailability,
         fetchAppointmentsByDate,
-        isLoading
+        isLoading,
+        isModalOpen,
+        selctedTimeSlot,
+        openModal,
+        closeModal,
+        createAppointment
     } = useAppointmentStore();
 
     
@@ -43,17 +49,26 @@ const HomePage = () => {
                         Available Slots for: <span className="text-blue-600">{format(selectedDate, 'EEEE, MMMM do')}</span>
                     </h2>
                     
-                    {isLoading ? (
+                      {isLoading && !isModalOpen ? ( // Don't show loader when modal is open
                         <div className="text-center py-10">Loading...</div>
                     ) : (
                         <TimeSlots
                             selectedDate={selectedDate}
                             availability={availability}
                             appointments={appointments}
+                            onSlotClick={openModal} // <-- Pass the action to TimeSlots
                         />
                     )}
                 </div>
             </div>
+
+                    <BookingModal
+                    isOpen={isModalOpen}
+                    onClose={closeModal}
+                    selectedTimeSlot={selctedTimeSlot}
+                    onConfirmBooking={createAppointment}
+                    />
+
         </div>
     );
 };

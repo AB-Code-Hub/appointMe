@@ -1,7 +1,7 @@
 import React from 'react';
 import { format, getDay, isPast } from 'date-fns';
 
-const TimeSlots = ({ selectedDate, availability, appointments }) => {
+const TimeSlots = ({ selectedDate, availability, appointments, onSlotClick  }) => {
     // Helper function to get the day name from the date
     const dayOfWeekName = format(selectedDate, 'EEEE'); // e.g., "Monday"
 
@@ -77,9 +77,11 @@ const TimeSlots = ({ selectedDate, availability, appointments }) => {
                     <button
                         key={time}
                         disabled={isDisabled}
+                        onClick={() => !isDisabled && onSlotClick(time)}
                         className={`p-3 rounded-lg text-center font-semibold transition-colors duration-200
                             ${isDisabled ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-blue-100 text-blue-800 hover:bg-blue-600 hover:text-white'}
                         `}
+                        
                     >
                         {time}
                         {isBooked && <span className="block text-xs font-normal">Booked</span>}
