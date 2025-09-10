@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Calendar from '../components/Calendar';
 import TimeSlots from '../components/TimeSlots';
 import useAppointmentStore from '../store/appointmentStore';
 import { format } from 'date-fns';
 import BookingModal from '../components/BookingModal';
+import { Calendar as CalendarIcon, Clock, AlertCircle } from 'lucide-react';
 
 const HomePage = () => {
     // Get state and actions from the Zustand store
@@ -19,56 +20,134 @@ const HomePage = () => {
         selctedTimeSlot,
         openModal,
         closeModal,
-        createAppointment
+        createAppointment,
+        error
     } = useAppointmentStore();
 
-    
-    
+    const [localError, setLocalError] = useState(null);
 
     // Fetch initial data when the component mounts
     useEffect(() => {
-        fetchAvailability();
-        fetchAppointmentsByDate(selectedDate);
-    }, []); // Empty dependency array means this runs only once on mount
+        const loadData = async () => {
+            try {
+                setLocalError(null);
+                await fetchAvailability();
+                await fetchAppointmentsByDate(selectedDate);
+            } catch (err) {
+                setLocalError('Failed to load availability data. Please try again.');
+                console.error('Error loading data:', err);
+            }
+        };
+
+        loadData();
+    }, []);
+
+    // Fetch appointments when selectedDate changes
+    useEffect(() => {
+        if (selectedDate) {
+            const loadAppointments = async () => {
+                try {
+                    setLocalError(null);
+                    await fetchAppointmentsByDate(selectedDate);
+                } catch (err) {
+                    setLocalError('Failed to load appointments. Please try again.');
+                    console.error('Error loading appointments:', err);
+                }
+            };
+
+            loadAppointments();
+        }
+    }, [selectedDate]);
+
+    const handleDateSelect = (date) => {
+        setSelectedDate(date);
+    };
+
+    const handleSlotClick = (timeSlot) => {
+        openModal(timeSlot);
+    };
 
     return (
-        <div className="container mx-auto p-4 md:p-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-800 text-center mb-8">
-                Book an Appointment
-            </h1>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Left Side: Calendar */}
-                <div className="md:col-span-1 flex justify-center">
-                    <Calendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 py-8 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-6xl mx-auto">
+                <div className="text-center mb-10">
+                    <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                        Book an Appointment
+                    </h1>
+                    <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+                        Select a date and time that works best for you. We're looking forward to seeing you!
+                    </p>
                 </div>
 
-                {/* Right Side: Time Slots */}
-                <div className="md:col-span-2 bg-white p-6 rounded-lg shadow-lg">
-                    <h2 className="text-xl font-semibold mb-4 text-gray-700">
-                        Available Slots for: <span className="text-blue-600">{format(selectedDate, 'EEEE, MMMM do')}</span>
-                    </h2>
-                    
-                      {isLoading && !isModalOpen ? ( // Don't show loader when modal is open
-                        <div className="text-center py-10">Loading...</div>
-                    ) : (
-                        <TimeSlots
-                            selectedDate={selectedDate}
-                            availability={availability}
-                            appointments={appointments}
-                            onSlotClick={openModal} // <-- Pass the action to TimeSlots
-                        />
-                    )}
-                </div>
-            </div>
+                {/* Error Display */}
+                {(error || localError) && (
+                    <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg mb-8 flex items-start">
+                        <AlertCircle className="text-red-500 mr-3 mt-0.5" size={20} />
+                        <div>
+                            <p className="text-red-700 font-medium">Something went wrong</p>
+                            <p className="text-red-600">{error || localError}</p>
+                        </div>
+                    </div>
+                )}
 
-                    <BookingModal
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Left Side: Calendar */}
+                    <div className="lg:col-span-1">
+                        <div className="bg-white rounded-2xl shadow-lg p-6 h-full">
+                            <div className="flex items-center mb-6">
+                                <CalendarIcon className="text-blue-600 mr-2" size={24} />
+                                <h2 className="text-xl font-semibold text-gray-800">Select a Date</h2>
+                            </div>
+                            <Calendar 
+                                selectedDate={selectedDate} 
+                                setSelectedDate={handleDateSelect} 
+                            />
+                        </div>
+                    </div>
+
+                    {/* Right Side: Time Slots */}
+                    <div className="lg:col-span-2">
+                        <div className="bg-white rounded-2xl shadow-lg p-6 h-full">
+                            <div className="flex items-center mb-6">
+                                <Clock className="text-blue-600 mr-2" size={24} />
+                                <h2 className="text-xl font-semibold text-gray-800">
+                                    Available Time Slots
+                                </h2>
+                            </div>
+                            
+                            <div className="mb-4">
+                                <p className="text-gray-600">
+                                    For: <span className="text-blue-600 font-medium">
+                                        {format(selectedDate, 'EEEE, MMMM do, yyyy')}
+                                    </span>
+                                </p>
+                            </div>
+
+                            {isLoading ? (
+                                <div className="flex flex-col items-center justify-center py-12">
+                                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+                                    <p className="text-gray-600">Loading available slots...</p>
+                                </div>
+                            ) : (
+                                <TimeSlots
+                                    selectedDate={selectedDate}
+                                    availability={availability}
+                                    appointments={appointments}
+                                    onSlotClick={handleSlotClick}
+                                />
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                <BookingModal
                     isOpen={isModalOpen}
                     onClose={closeModal}
                     selectedTimeSlot={selctedTimeSlot}
+                    selectedDate={selectedDate}
                     onConfirmBooking={createAppointment}
-                    />
-
+                />
+            </div>
         </div>
     );
 };
