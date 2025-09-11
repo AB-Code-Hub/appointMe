@@ -5,8 +5,12 @@ const TimeSlots = ({ selectedDate, availability, appointments, onSlotClick }) =>
   // Helper function to get the day name from the date
   const dayOfWeekName = format(selectedDate, 'EEEE'); // e.g., "Monday"
 
+  
+
   // Find the availability rules for the selected day
-  const dayAvailability = availability.find(day => day.dayOfWeek === dayOfWeekName);
+  const dayAvailability = availability?.find(day => day.dayOfWeek === dayOfWeekName);
+
+
 
   const generateTimeSlots = () => {
     if (!dayAvailability || !dayAvailability.isAvailable) {
@@ -16,12 +20,12 @@ const TimeSlots = ({ selectedDate, availability, appointments, onSlotClick }) =>
     const slots = [];
     const { startTime, endTime, breakTimes = [] } = dayAvailability;
     const interval = 60; // 60-minute slots
-
+    
     let currentTime = new Date(selectedDate);
-    const [startHour, startMinute] = startTime.split(':').map(Number);
+    const [startHour, startMinute] = startTime?.split(':').map(Number);
     currentTime.setHours(startHour, startMinute, 0, 0);
 
-    const [endHour, endMinute] = endTime.split(':').map(Number);
+    const [endHour, endMinute] = endTime?.split(':').map(Number);
     const endTimeDate = new Date(selectedDate);
     endTimeDate.setHours(endHour, endMinute, 0, 0);
         

@@ -31,7 +31,7 @@ const useAppointmentStore = create((set, get) => ({
       toast.success("Availability loaded successfully!", { id: 1});
     } catch (error) {
       console.error("Failed to fetch availability:", error);
-      toast.error("Failed to load availability. Please try again.");
+      toast.error("Failed to load availability. Please try again.", {id: 1});
     } finally {
       set({ isLoading: false });
     }
@@ -55,7 +55,7 @@ const useAppointmentStore = create((set, get) => ({
         error
       );
       set({ appointments: [] }); // Clear appointments on error
-      toast.error("Failed to load appointments. Please try again.");
+      toast.error("Failed to load appointments. Please try again.", {id: 1});
     } finally {
       set({ isLoading: false });
     }

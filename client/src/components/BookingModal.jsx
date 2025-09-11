@@ -1,72 +1,68 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Calendar, User, Mail } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { X, Calendar, User, Mail, Loader } from 'lucide-react';
+
+// Define validation schema with Zod
+const bookingSchema = z.object({
+    clientName: z.string()
+        .min(2, { message: 'Name must be at least 2 characters long' })
+        .max(50, { message: 'Name must be less than 50 characters' })
+        .regex(/^[a-zA-Z\s]+$/, { message: 'Name can only contain letters and spaces' }),
+    clientEmail: z.string()
+        .email({ message: 'Please enter a valid email address' })
+        .max(100, { message: 'Email must be less than 100 characters' }),
+});
 
 const BookingModal = ({ isOpen, onClose, selectedTimeSlot, selectedDate, onConfirmBooking }) => {
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [error, setError] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const {
+        register,
+        handleSubmit,
+        reset,
+        setError,
+        clearErrors,
+        formState: { errors, isSubmitting, isDirty, isValid }
+    } = useForm({
+        resolver: zodResolver(bookingSchema),
+        mode: 'onChange',
+        defaultValues: {
+            clientName: '',
+            clientEmail: ''
+        }
+    });
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        
-        // Reset error
-        setError('');
-        
-        // Validation
-        if (!name.trim()) {
-            setError('Please enter your name');
-            return;
-        }
-        
-        if (!email.trim()) {
-            setError('Please enter your email address');
-            return;
-        }
-        
-        // Email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            setError('Please enter a valid email address');
-            return;
-        }
-
-        setIsSubmitting(true);
+    const onSubmit = async (data) => {
+        clearErrors('server');
         try {
-            const result = await onConfirmBooking({ 
-                clientName: name.trim(), 
-                clientEmail: email.trim() 
-            });
-            
+            const result = await onConfirmBooking(data);
             if (!result.success) {
-                setError(result.message || 'Booking failed. Please try again.');
-            } else {
-                // Reset form on successful booking
-                setName('');
-                setEmail('');
+                setError('server', {
+                    type: 'manual',
+                    message: result.message || 'Booking failed. Please try again.'
+                });
             }
-        } catch (err) {
-            setError('An unexpected error occurred. Please try again.');
-        } finally {
-            setIsSubmitting(false);
+        } catch (error) {
+            setError('server', {
+                type: 'manual',
+                message: 'An unexpected error occurred. Please try again.'
+            });
         }
     };
+
+    useEffect(() => {
+        if (isOpen) {
+            reset();
+            clearErrors();
+        }
+    }, [isOpen, reset, clearErrors]);
 
     const handleOverlayClick = (e) => {
         if (e.target === e.currentTarget) {
             onClose();
         }
     };
-
-    // Reset form when modal closes
-    React.useEffect(() => {
-        if (!isOpen) {
-            setName('');
-            setEmail('');
-            setError('');
-        }
-    }, [isOpen]);
 
     return (
         <AnimatePresence>
@@ -92,6 +88,7 @@ const BookingModal = ({ isOpen, onClose, selectedTimeSlot, selectedDate, onConfi
                                 onClick={onClose}
                                 className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-full hover:bg-gray-100"
                                 aria-label="Close"
+                                disabled={isSubmitting}
                             >
                                 <X size={24} />
                             </button>
@@ -114,10 +111,10 @@ const BookingModal = ({ isOpen, onClose, selectedTimeSlot, selectedDate, onConfi
                                 </div>
                             </div>
                             
-                            <form onSubmit={handleSubmit}>
+                            <form onSubmit={handleSubmit(onSubmit)}>
                                 <div className="space-y-4">
                                     <div>
-                                        <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label htmlFor="clientName" className="block text-sm font-medium text-gray-700 mb-1">
                                             Full Name
                                         </label>
                                         <div className="relative">
@@ -126,18 +123,24 @@ const BookingModal = ({ isOpen, onClose, selectedTimeSlot, selectedDate, onConfi
                                             </div>
                                             <input 
                                                 type="text" 
-                                                id="name" 
-                                                value={name} 
-                                                onChange={(e) => setName(e.target.value)}
-                                                className="pl-10 w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                                                id="clientName" 
+                                                {...register('clientName')}
+                                                className={`pl-10 w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition
+                                                    ${errors.clientName ? 'border-red-500' : 'border-gray-300'}`}
                                                 placeholder="Enter your full name"
                                                 disabled={isSubmitting}
                                             />
                                         </div>
+                                        {errors.clientName && (
+                                            <p className="text-red-500 text-sm mt-1 flex items-center">
+                                                <span className="mr-1">•</span>
+                                                {errors.clientName.message}
+                                            </p>
+                                        )}
                                     </div>
                                     
                                     <div>
-                                        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label htmlFor="clientEmail" className="block text-sm font-medium text-gray-700 mb-1">
                                             Email Address
                                         </label>
                                         <div className="relative">
@@ -146,25 +149,31 @@ const BookingModal = ({ isOpen, onClose, selectedTimeSlot, selectedDate, onConfi
                                             </div>
                                             <input 
                                                 type="email" 
-                                                id="email" 
-                                                value={email} 
-                                                onChange={(e) => setEmail(e.target.value)}
-                                                className="pl-10 w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                                                id="clientEmail" 
+                                                {...register('clientEmail')}
+                                                className={`pl-10 w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition
+                                                    ${errors.clientEmail ? 'border-red-500' : 'border-gray-300'}`}
                                                 placeholder="Enter your email"
                                                 disabled={isSubmitting}
                                             />
                                         </div>
+                                        {errors.clientEmail && (
+                                            <p className="text-red-500 text-sm mt-1 flex items-center">
+                                                <span className="mr-1">•</span>
+                                                {errors.clientEmail.message}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                                 
-                                {error && (
-                                    <motion.p 
+                                {errors.server && (
+                                    <motion.div 
                                         initial={{ opacity: 0, y: -10 }}
                                         animate={{ opacity: 1, y: 0 }}
-                                        className="text-red-500 text-sm mt-4 p-3 bg-red-50 rounded-lg"
+                                        className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
                                     >
-                                        {error}
-                                    </motion.p>
+                                        {errors.server.message}
+                                    </motion.div>
                                 )}
                                 
                                 <div className="mt-8 flex flex-col sm:flex-row sm:justify-end space-y-3 sm:space-y-0 sm:space-x-3">
@@ -178,15 +187,12 @@ const BookingModal = ({ isOpen, onClose, selectedTimeSlot, selectedDate, onConfi
                                     </button>
                                     <button 
                                         type="submit" 
-                                        disabled={isSubmitting}
-                                        className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition flex items-center justify-center disabled:bg-blue-400"
+                                        disabled={isSubmitting || !isDirty || !isValid}
+                                        className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition flex items-center justify-center disabled:bg-blue-300 disabled:cursor-not-allowed"
                                     >
                                         {isSubmitting ? (
                                             <>
-                                                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                                </svg>
+                                                <Loader size={18} className="animate-spin mr-2" />
                                                 Booking...
                                             </>
                                         ) : 'Confirm Booking'}

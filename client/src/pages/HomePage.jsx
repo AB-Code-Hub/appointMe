@@ -23,7 +23,7 @@ const HomePage = () => {
         createAppointment,
         error
     } = useAppointmentStore();
-
+    
     const [localError, setLocalError] = useState(null);
 
     // Fetch initial data when the component mounts
@@ -135,6 +135,7 @@ const HomePage = () => {
                                     appointments={appointments}
                                     onSlotClick={handleSlotClick}
                                 />
+                                
                             )}
                         </div>
                     </div>

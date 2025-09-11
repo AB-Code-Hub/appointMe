@@ -1,9 +1,26 @@
-import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import AdminDashboard from './pages/AdminDashboard';
+import useAuthStore from './store/authStore';
 import { Toaster } from 'react-hot-toast';
+import { useEffect } from 'react';
+
+
 
 function App() {
+
+  const {checkAuth, isLoading} = useAuthStore()
+
+  useEffect(() => {
+    checkAuth()
+  }, [checkAuth])
+
+
+   if (isLoading) {
+        return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+    }
+
   return (
     <div className="min-h-screen bg-gray-50">
        <Toaster
@@ -31,9 +48,14 @@ function App() {
         }}
       />
       <Routes>
+        {/* Public Routes */}
         
         <Route path="/" element={<HomePage />} />
-        {/* We will add admin routes here later */}
+        <Route path="/login" element={<LoginPage />} />
+        
+        {/* Protected Admin Routes */}
+
+        <Route path='/admin' element={<AdminDashboard />} />
       </Routes>
     </div>
   );
