@@ -12,7 +12,6 @@ const useAuthStore = create((set) => ({
       password,
     });
 
-    console.log(response.data.data);
     if (response.data.success) {
       set({
         isAuthenticated: true,
@@ -25,12 +24,16 @@ const useAuthStore = create((set) => ({
   },
 
   logout: async () => {
-    const res = await axiosClient.post("/auth/logout");
-    if (res.data.success) {
-      set({ isAuthenticated: false, user: null, isLoading: false });
-    } else {
-      set({ isAuthenticated: true, user: res.data.data, isLoading: false });
-    }
+   try {
+     const res = await axiosClient.post("/auth/logout");
+     console.log(res.data);
+     if (res.data.success) {
+       set({ isAuthenticated: false, user: null, isLoading: false });
+     } 
+     
+   } catch (error) {
+    console.error(error)
+   }
   },
 
   checkAuth: async () => {

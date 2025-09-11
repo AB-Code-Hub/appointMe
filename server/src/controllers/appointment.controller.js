@@ -75,4 +75,17 @@ const createAppointment = asyncHandler(async (req, res) => {
     );
 })
 
-export {createAppointment, getAppointmentsByDate}
+const deleteAppointment = asyncHandler(async (req, res) => {
+  
+return  res
+  .status(200)
+  .json(new ApiResponse(200, req.params?.id, "Placeholder for delete appointment"));
+})
+
+const blockTimeSlot = asyncHandler(async (req, res) => {
+  return res
+  .status(200)
+  .json(new ApiResponse(200,null, "Placeholder for block time slot"));
+})
+
+export {createAppointment, getAppointmentsByDate, deleteAppointment, blockTimeSlot}
