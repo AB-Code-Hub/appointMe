@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { X, Calendar, User, Mail, Loader } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 // Define validation schema with Zod
 const bookingSchema = z.object({
@@ -35,15 +36,38 @@ const BookingModal = ({ isOpen, onClose, selectedTimeSlot, selectedDate, onConfi
 
     const onSubmit = async (data) => {
         clearErrors('server');
+        
+        // Show loading toast
+        const toastId = toast.loading('Processing your booking...');
+        
         try {
             const result = await onConfirmBooking(data);
-            if (!result.success) {
+            
+            if (result.success) {
+                // Success toast
+                toast.success('Appointment booked successfully!', { 
+                    id: toastId,
+                    duration: 4000,
+                    icon: '✅'
+                });
+                onClose();
+            } else {
+                // Error toast for specific booking failure
+                toast.error(result.message || 'Booking failed. Please try again.', { 
+                    id: toastId,
+                    duration: 5000
+                });
                 setError('server', {
                     type: 'manual',
                     message: result.message || 'Booking failed. Please try again.'
                 });
             }
         } catch (error) {
+            // Unexpected error toast
+            toast.error('An unexpected error occurred. Please try again.', { 
+                id: toastId,
+                duration: 5000
+            });
             setError('server', {
                 type: 'manual',
                 message: 'An unexpected error occurred. Please try again.'

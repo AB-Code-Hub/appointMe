@@ -10,7 +10,6 @@ const protect = asyncHandler(async (req, res, next) => {
 
   token = req.cookies?.accessToken;
 
-
   if (token) {
     try {
       const decoded = jwt.verify(token, JWT_SECRET);
@@ -29,8 +28,6 @@ const protect = asyncHandler(async (req, res, next) => {
   } else {
     throw new ApiError(401, "Not authorized, no token ");
   }
-
-
 });
 
 export default protect;

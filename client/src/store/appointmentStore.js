@@ -81,7 +81,6 @@ const useAppointmentStore = create((set, get) => ({
       await axiosClient.post('/appointments', appointmentData);
 
       // Update toast to success
-      toast.success("Appointment created successfully!", { id: toastId });
       
       get().closeModal();
       await get().fetchAppointmentsByDate(selectedDate);

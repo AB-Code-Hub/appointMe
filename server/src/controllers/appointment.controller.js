@@ -3,6 +3,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { appointmenntByDateValidation, createAppointmentValidation } from "../validation/appointment.validation.js";
+import mongoose from "mongoose";
 
 const getAppointmentsByDate = asyncHandler(async (req, res) => {
   const { error } = appointmenntByDateValidation(req.query);
@@ -76,16 +77,55 @@ const createAppointment = asyncHandler(async (req, res) => {
 })
 
 const deleteAppointment = asyncHandler(async (req, res) => {
+
+  const {id} = req.params;
+
+  if(!mongoose.Types.ObjectId.isValid(id))
+  {
+    throw new ApiError(400, "Invalid appointment id")
+  }
+
+  const appointment = await Appointment.findById(id)
+
+  if(!appointment)
+  {
+    throw new ApiError(404, "Appointment not found")
+  }
   
-return  res
+  await appointment.deleteOne()
+  return res
   .status(200)
-  .json(new ApiResponse(200, req.params?.id, "Placeholder for delete appointment"));
+  .json(new ApiResponse(200, null, "Appointment cancelled successfully"))
+
 })
 
 const blockTimeSlot = asyncHandler(async (req, res) => {
+  const {date, timeSlot} = req.body
+
+  if(!date || !timeSlot)
+  {
+    throw new ApiError(400, "Date and time slot are required")
+  }
+  
+  const existingAppointment = await Appointment.findOne({date, timeSlot})
+
+  if(existingAppointment)
+  {
+    throw new ApiError(409, "This time slot is already booked or blocked. Please select another time.")
+  }
+
+  const blockedSlot  = await Appointment.create({
+    date,
+    timeSlot,
+    clientName: "Admin Blocked",
+    clientEmail: "blocked@system.com",
+    status: 'blocked'
+  })
+
   return res
-  .status(200)
-  .json(new ApiResponse(200,null, "Placeholder for block time slot"));
+  .status(201)
+  .json(new ApiResponse(201, blockedSlot, "Time slot blocked successfully"))
+
 })
 
 export {createAppointment, getAppointmentsByDate, deleteAppointment, blockTimeSlot}

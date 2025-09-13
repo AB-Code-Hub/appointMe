@@ -17,12 +17,12 @@ const AvailabilitySchema = new mongoose.Schema(
     },
     startTime: {
       type: String,
-      required: true,
+      // required: true,
     },
 
     endTime: {
       type: String,
-      required: true,
+      // required: true,
     },
 
     isAvailable: {
