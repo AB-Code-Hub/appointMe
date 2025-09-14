@@ -38,40 +38,15 @@ const BookingModal = ({ isOpen, onClose, selectedTimeSlot, selectedDate, onConfi
         clearErrors('server');
         
         // Show loading toast
-        const toastId = toast.loading('Processing your booking...');
         
         try {
             const result = await onConfirmBooking(data);
-            
-            if (result.success) {
-                // Success toast
-                toast.success('Appointment booked successfully!', { 
-                    id: toastId,
-                    duration: 4000,
-                    icon: '✅'
-                });
-                onClose();
-            } else {
-                // Error toast for specific booking failure
-                toast.error(result.message || 'Booking failed. Please try again.', { 
-                    id: toastId,
-                    duration: 5000
-                });
-                setError('server', {
-                    type: 'manual',
-                    message: result.message || 'Booking failed. Please try again.'
-                });
-            }
+            setError('server', { message: result.message });
+           
         } catch (error) {
             // Unexpected error toast
-            toast.error('An unexpected error occurred. Please try again.', { 
-                id: toastId,
-                duration: 5000
-            });
-            setError('server', {
-                type: 'manual',
-                message: 'An unexpected error occurred. Please try again.'
-            });
+            console.error('Unexpected error:', error);
+            setError('server', { message: 'An unexpected error occurred. Please try again.' });
         }
     };
 

@@ -4,7 +4,8 @@ import TimeSlots from '../components/TimeSlots';
 import useAppointmentStore from '../store/appointmentStore';
 import { format } from 'date-fns';
 import BookingModal from '../components/BookingModal';
-import { Calendar as CalendarIcon, Clock, AlertCircle } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, AlertCircle, Lock } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const HomePage = () => {
     // Get state and actions from the Zustand store
@@ -70,6 +71,17 @@ const HomePage = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 py-8 px-4 sm:px-6 lg:px-8">
             <div className="max-w-6xl mx-auto">
+                {/* Admin Login Link */}
+                <div className="flex justify-end mb-6">
+                    <Link 
+                        to="/login" 
+                        className="flex items-center px-4 py-2 text-sm text-gray-600 hover:text-gray-800 transition-colors"
+                    >
+                        <Lock className="h-4 w-4 mr-2" />
+                        Admin Login
+                    </Link>
+                </div>
+
                 <div className="text-center mb-10">
                     <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
                         Book an Appointment
@@ -135,7 +147,6 @@ const HomePage = () => {
                                     appointments={appointments}
                                     onSlotClick={handleSlotClick}
                                 />
-                                
                             )}
                         </div>
                     </div>

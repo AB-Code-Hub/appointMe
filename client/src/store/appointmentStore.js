@@ -67,37 +67,29 @@ const useAppointmentStore = create((set, get) => ({
 
   createAppointment: async (bookingDetails) => {
     const { selectedDate, selectedTimeSlot } = get();
-    
-    // Show loading toast
-    const toastId = toast.loading("Creating appointment...");
-    
-    try {
-      const appointmentData = {
+    // --- Use toast.promise for clean loading/success/error states ---
+    const promise = axiosClient.post('/appointments', {
         ...bookingDetails,
         date: format(selectedDate, 'yyyy-MM-dd'),
         timeSlot: selectedTimeSlot,
-      };
+    });
 
-      await axiosClient.post('/appointments', appointmentData);
+    toast.promise(promise, {
+        loading: 'Booking your appointment...',
+        success: 'Appointment booked successfully!',
+        error: (err) => err.response?.data?.message || 'Booking failed. Please try again.',
+    });
 
-      // Update toast to success
-      
-      get().closeModal();
-      await get().fetchAppointmentsByDate(selectedDate);
-      
-      return { success: true };
-
+    try {
+        await promise;
+        get().closeModal();
+        await get().fetchAppointmentsByDate(selectedDate);
+        return { success: true };
     } catch (error) {
-      console.error("Failed to create appointment:", error.response?.data?.message || error.message);
-      
-      const errorMessage = error.response?.data?.message || "An unexpected error occurred";
-      
-      // Update toast to error
-      toast.error(`Failed to create appointment: ${errorMessage}`, { id: toastId });
-      
-      return { success: false, message: errorMessage };
+        // The toast will handle displaying the error.
+        return { success: false, message: error.response?.data?.message };
     }
-  }
+},
 
 }));
 

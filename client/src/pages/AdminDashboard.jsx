@@ -15,7 +15,9 @@ import {
   X, 
   Loader,
   AlertCircle,
-  CheckCircle
+  CheckCircle,
+  Home,
+  Settings
 } from 'lucide-react';
 
 // Confirmation Modal Component for Cancellation
@@ -242,7 +244,21 @@ const AdminDashboard = () => {
             <p className="text-gray-600 mt-1">Manage appointments and availability</p>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-4">
+          <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-3">
+            <Link 
+              to="/" 
+              className="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+            >
+              <Home className="h-4 w-4 mr-2" />
+              Home
+            </Link>
+            <Link 
+              to="/admin/availability" 
+              className="flex items-center px-4 py-2 text-blue-700 bg-blue-100 rounded-lg hover:bg-blue-200 transition-colors"
+            >
+              <Settings className="h-4 w-4 mr-2" />
+              Availability
+            </Link>
             <div className="flex items-center bg-blue-100 px-4 py-2 rounded-full">
               <User className="h-5 w-5 text-blue-600 mr-2" />
               <span className="text-blue-700 font-medium">{user?.username}</span>
@@ -254,9 +270,6 @@ const AdminDashboard = () => {
               <LogOut className="h-4 w-4 mr-2" />
               Logout
             </button>
-            <Link to="/admin/availability" className="px-4 py-2 text-sm font-semibold text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
-                    Manage Availability
-                </Link>
           </div>
         </motion.header>
 
