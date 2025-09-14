@@ -15,11 +15,11 @@ const sendEmail = async (options) => {
 
     // 2. Define the email options
     const mailOptions = {
-        from: `Your Clinic Name <${EMAIL_USER}>`, // sender address
+        from: `AppointMe <${EMAIL_USER}>`, // sender address
         to: options.to,
         subject: options.subject,
-        html: options.html,
-        // html: options.html // We can add HTML content later
+        text: options.text,
+        html: options.html // We can add HTML content later
     };
 
     // 3. Send the email

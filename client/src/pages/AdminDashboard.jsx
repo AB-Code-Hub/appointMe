@@ -185,7 +185,7 @@ const AdminDashboard = () => {
   const handleLogout = async () => {
     try {
       await logout();
-      navigate('/login');
+      navigate('/');
     } catch (error) {
       setMessage({ type: 'error', text: 'Logout failed' });
     }

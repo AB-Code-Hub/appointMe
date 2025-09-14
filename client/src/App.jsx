@@ -7,6 +7,7 @@ import { Toaster } from "react-hot-toast";
 import { useEffect } from "react";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminAvailabilityPage from "./pages/AdminAvailabilityPage";
+import CancellationPage from "./pages/CancellationPage";
 function App() {
   const { checkAuth, isLoading } = useAuthStore();
 
@@ -53,7 +54,7 @@ function App() {
 
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
-
+        <Route path="/cancel/:token" element={<CancellationPage />} />
         {/* Protected Admin Routes */}
 
         <Route element={<ProtectedRoute />}>

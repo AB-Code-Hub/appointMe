@@ -66,7 +66,6 @@ const logoutUser = asyncHandler(async (req, res) => {
 
 const checkAuth = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user?._id).select("-password");
-  console.log(user);
   if (user) {
     return res
       .status(200)

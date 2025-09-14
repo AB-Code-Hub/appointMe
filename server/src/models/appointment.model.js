@@ -29,6 +29,12 @@ const AppointSchema = new mongoose.Schema(
       enum: ["confirmed", "blocked"], // Can only be one of these values
       default: "confirmed",
     },
+
+       cancellation_token: {
+        type: String,
+        required: true,
+        unique: true, // Ensures no two appointments can have the same token
+    },
   },
   { timestamps: true }
 );

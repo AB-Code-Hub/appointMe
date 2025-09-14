@@ -4,8 +4,9 @@ import TimeSlots from '../components/TimeSlots';
 import useAppointmentStore from '../store/appointmentStore';
 import { format } from 'date-fns';
 import BookingModal from '../components/BookingModal';
-import { Calendar as CalendarIcon, Clock, AlertCircle, Lock } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, AlertCircle, Lock, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import useAuthStore from '../store/authStore';
 
 const HomePage = () => {
     // Get state and actions from the Zustand store
@@ -24,6 +25,8 @@ const HomePage = () => {
         createAppointment,
         error
     } = useAppointmentStore();
+
+    const { isAuthenticated } = useAuthStore();
     
     const [localError, setLocalError] = useState(null);
 
@@ -73,13 +76,25 @@ const HomePage = () => {
             <div className="max-w-6xl mx-auto">
                 {/* Admin Login Link */}
                 <div className="flex justify-end mb-6">
-                    <Link 
+                   {
+                    isAuthenticated ? (
+ <Link 
+                        to="/admin" 
+                        className="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                    >
+                        <User className="h-4 w-4 mr-2" />
+                        Admin Page
+                    </Link>
+                    ) : (
+                         <Link 
                         to="/login" 
-                        className="flex items-center px-4 py-2 text-sm text-gray-600 hover:text-gray-800 transition-colors"
+                        className="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
                     >
                         <Lock className="h-4 w-4 mr-2" />
                         Admin Login
                     </Link>
+                    )
+                   }
                 </div>
 
                 <div className="text-center mb-10">
