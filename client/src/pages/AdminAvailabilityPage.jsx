@@ -216,7 +216,7 @@ const AdminAvailabilityPage = () => {
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                     {/* Working Hours */}
                                     <div className="space-y-3">
-                                        <label className="block text-sm font-medium text-gray-700 flex items-center">
+                                        <label className=" text-sm font-medium text-gray-700 flex items-center">
                                             <Clock className="h-4 w-4 mr-2 text-blue-600" />
                                             Working Hours
                                         </label>
